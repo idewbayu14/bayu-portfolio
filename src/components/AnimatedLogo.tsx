@@ -153,7 +153,7 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
     }, containerRef);
 
     return () => ctx.revert();
-  }, [isDark, autoplay, onAnimationComplete]);
+  }, [autoplay, onAnimationComplete]);
 
   const handleReplay = (e?: React.MouseEvent) => {
     if (!interactive) return;
@@ -168,11 +168,11 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
 
   const numericSize = typeof size === 'number' ? size : 36;
 
-  // Soft monochrome color palette
-  const mainStroke = isDark ? "#F4F4F5" : "#18181B";       // Matte platinum / dark charcoal
-  const subtleStroke = isDark ? "#71717A" : "#A1A1AA";     // Soft zinc guide lines
-  const frameStroke = isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.15)";
-  const nodeFill = isDark ? "#E4E4E7" : "#27272A";
+  // Matte Slate Charcoal & Cobalt Hardware color palette (zero neon glow)
+  const mainStroke = isDark ? "#F1F5F9" : "#0F172A";
+  const subtleStroke = isDark ? "#64748B" : "#94A3B8";
+  const frameStroke = isDark ? "rgba(96, 165, 250, 0.35)" : "rgba(29, 78, 216, 0.32)";
+  const nodeFill = isDark ? "#60A5FA" : "#1D4ED8";
 
   return (
     <div
@@ -186,11 +186,7 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
       style={{ width: numericSize, height: numericSize }}
     >
       <div
-        className={`relative w-full h-full rounded-xl flex items-center justify-center transition-all duration-300 ${
-          isDark
-            ? "bg-zinc-900/90 border border-white/10 group-hover/logo:border-white/30 shadow-specular-dark"
-            : "bg-white border border-black/10 group-hover/logo:border-black/25 shadow-xs"
-        }`}
+        className="relative w-full h-full flex items-center justify-center transition-transform duration-200 active:scale-95 group-hover/logo:scale-105"
       >
         <svg
           ref={svgRef}

@@ -1,23 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#141416" />
-      <stop offset="100%" stop-color="#09090B" />
-    </linearGradient>
-  </defs>
-  <!-- Background Squircle Badge -->
-  <rect width="64" height="64" rx="16" fill="url(#bgGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2" />
-
-  <!-- Monogram B (Bayu Satria) - Architectural Minimalist Mark -->
-  <!-- Left Vertical Spine -->
-  <line x1="21" y1="16" x2="21" y2="51" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" />
-
-  <!-- Upper Lobe (Tensor Flow Loop 1) -->
-  <path d="M 21 16 H 32.5 C 37.194 16 41 19.806 41 24.5 C 41 29.194 37.194 33 32.5 33 H 21" fill="none" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
-
-  <!-- Lower Lobe (Tensor Flow Loop 2) -->
-  <path d="M 21 33 H 33.5 C 38.747 33 43 37.253 43 42.5 C 43 47.747 38.747 51 33.5 51 H 21" fill="none" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
-
-  <!-- Precision ML Nexus Node -->
-  <circle cx="33" cy="33" r="2.2" fill="#FFFFFF" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0B0B0E" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+  <!-- Minimalist IB Monogram -->
+  <path d="M 16 19 H 27" stroke="#F4F4F5" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M 21.5 19 V 45" stroke="#F4F4F5" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M 16 45 H 27" stroke="#F4F4F5" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M 21.5 32 H 31" stroke="#71717A" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M 31 19 V 45" stroke="#F4F4F5" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M 31 19 H 40.5 C 45.2 19 48.5 22 48.5 25.5 C 48.5 29 45.2 32 40.5 32 H 31" stroke="#F4F4F5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 31 32 H 41.5 C 46.8 32 50 35 50 38.5 C 50 42 46.8 45 41.5 45 H 31" stroke="#F4F4F5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="21.5" cy="32" r="2" fill="#10B981" />
 </svg>

@@ -1,4 +1,11 @@
-import React, { useRef, useState, useCallback } from 'react';
+import React, { useRef, useCallback } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useMotionTemplate,
+  useReducedMotion
+} from 'motion/react';
 import { sounds } from '../utils/audio';
 
 interface TiltCardProps {
@@ -9,6 +16,11 @@ interface TiltCardProps {
   enableGlare?: boolean;
 }
 
+/**
+ * TiltCard
+ * 120fps Spring-Physics 3D perspective card.
+ * Driven strictly via MotionValues & useSpring (zero React state re-renders on hover).
+ */
 export const TiltCard: React.FC<TiltCardProps> = ({
   children,
   className = "",
@@ -17,67 +29,90 @@ export const TiltCard: React.FC<TiltCardProps> = ({
   enableGlare = true
 }) => {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [transform, setTransform] = useState("perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)");
-  const [glarePos, setGlarePos] = useState<{ x: number; y: number; opacity: number }>({ x: 50, y: 50, opacity: 0 });
-  const [isHovered, setIsHovered] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const rawScale = useMotionValue(1);
+  const glareX = useMotionValue(50);
+  const glareY = useMotionValue(50);
+  const glareOpacity = useMotionValue(0);
 
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+  const springConfig = { stiffness: 280, damping: 24, mass: 0.6 };
+  const rotateX = useSpring(rawRotateX, springConfig);
+  const rotateY = useSpring(rawRotateY, springConfig);
+  const scale = useSpring(rawScale, { stiffness: 320, damping: 26 });
 
-    const rotateX = -((y - centerY) / centerY) * maxTilt;
-    const rotateY = ((x - centerX) / centerX) * maxTilt;
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (shouldReduceMotion || !cardRef.current) return;
+      const rect = cardRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
 
-    setTransform(`perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`);
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
 
-    const percentX = (x / rect.width) * 100;
-    const percentY = (y / rect.height) * 100;
-    setGlarePos({ x: percentX, y: percentY, opacity: isDark ? 0.18 : 0.12 });
-  }, [maxTilt, isDark]);
+      rawRotateX.set(-((y - centerY) / centerY) * maxTilt);
+      rawRotateY.set(((x - centerX) / centerX) * maxTilt);
+
+      glareX.set((x / rect.width) * 100);
+      glareY.set((y / rect.height) * 100);
+    },
+    [shouldReduceMotion, maxTilt, rawRotateX, rawRotateY, glareX, glareY]
+  );
 
   const handleMouseEnter = useCallback(() => {
-    setIsHovered(true);
+    if (!shouldReduceMotion) {
+      rawScale.set(1.014);
+      glareOpacity.set(isDark ? 0.16 : 0.12);
+    }
     sounds.playCardFriction();
-  }, []);
+  }, [shouldReduceMotion, rawScale, glareOpacity, isDark]);
 
   const handleMouseLeave = useCallback(() => {
-    setIsHovered(false);
-    setTransform("perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)");
-    setGlarePos((prev) => ({ ...prev, opacity: 0 }));
-  }, []);
+    rawRotateX.set(0);
+    rawRotateY.set(0);
+    rawScale.set(1);
+    glareOpacity.set(0);
+  }, [rawRotateX, rawRotateY, rawScale, glareOpacity]);
+
+  const glareBg = useMotionTemplate`radial-gradient(circle 280px at ${glareX}% ${glareY}%, ${
+    isDark ? 'rgba(255, 255, 255, 0.20)' : 'rgba(255, 255, 255, 0.42)'
+  }, transparent 80%)`;
 
   return (
-    <div
+    <motion.div
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      style={{
-        transform,
-        transformStyle: "preserve-3d",
-        transition: isHovered ? "transform 0.1s ease-out" : "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)"
-      }}
+      style={
+        shouldReduceMotion
+          ? undefined
+          : {
+              transformPerspective: 1000,
+              rotateX,
+              rotateY,
+              scale,
+              transformStyle: 'preserve-3d',
+            }
+      }
       className={`relative will-change-transform ${className}`}
     >
       {children}
 
       {/* Crystalline Specular Glare Reflection */}
-      {enableGlare && (
-        <div
+      {enableGlare && !shouldReduceMotion && (
+        <motion.div
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 z-20 overflow-hidden"
           style={{
-            opacity: glarePos.opacity,
-            background: `radial-gradient(circle 280px at ${glarePos.x}% ${glarePos.y}%, ${
-              isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.45)'
-            }, transparent 80%)`
+            opacity: glareOpacity,
+            background: glareBg,
           }}
         />
       )}
-    </div>
+    </motion.div>
   );
 };

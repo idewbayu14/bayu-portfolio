@@ -126,7 +126,7 @@ export const EngineeringSeal: React.FC<EngineeringSealProps> = ({
     }, containerRef);
 
     return () => ctx.revert();
-  }, [isDark]);
+  }, []);
 
   const handleReplay = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -136,10 +136,10 @@ export const EngineeringSeal: React.FC<EngineeringSealProps> = ({
     }
   };
 
-  const ringColor = isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.18)";
-  const dashColor = isDark ? "#71717A" : "#A1A1AA";
-  const mainColor = isDark ? "#F4F4F5" : "#18181B";
-  const dotColor = isDark ? "#E4E4E7" : "#27272A";
+  const ringColor = isDark ? "rgba(96, 165, 250, 0.35)" : "rgba(29, 78, 216, 0.3)";
+  const dashColor = isDark ? "#64748B" : "#94A3B8";
+  const mainColor = isDark ? "#F1F5F9" : "#0F172A";
+  const dotColor = isDark ? "#60A5FA" : "#1D4ED8";
 
   return (
     <div
@@ -151,11 +151,7 @@ export const EngineeringSeal: React.FC<EngineeringSealProps> = ({
       style={{ width: size, height: size }}
     >
       <div
-        className={`w-full h-full rounded-full flex items-center justify-center p-0.5 border transition-all duration-300 ${
-          isDark
-            ? "bg-zinc-950/90 border-white/10 group-hover/seal:border-white/30 shadow-specular-dark"
-            : "bg-white border-black/10 group-hover/seal:border-black/25 shadow-xs"
-        }`}
+        className="w-full h-full flex items-center justify-center transition-transform duration-200 group-hover/seal:scale-105"
       >
         <svg
           ref={svgRef}
