@@ -81,8 +81,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
       className="space-y-8 scroll-mt-24"
     >
       {/* Top Row Header + Sliding Filter Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="space-y-1.5 max-w-2xl">
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
+        <div className="space-y-1.5 max-w-md min-w-0">
           <h2
             className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
               isDark ? 'text-white' : 'text-slate-950'
@@ -95,9 +95,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </p>
         </div>
 
-        {/* Sliding Spring Filter Tabs */}
+        {/* Sliding Spring Filter Tabs (Zero horizontal clipping on desktop/tablet/mobile) */}
         <div
-          className={`inline-flex max-w-full overflow-x-auto no-scrollbar scroll-smooth p-1 rounded-full border self-start lg:self-auto ${
+          data-testid="project-filter-bar"
+          className={`inline-flex flex-wrap sm:flex-nowrap max-w-full p-1 rounded-2xl sm:rounded-full border self-start xl:self-auto shrink-0 ${
             isDark ? 'bg-[#1A202C] border-slate-700/60' : 'bg-[#E2E8F0] border-slate-300'
           }`}
         >
@@ -111,7 +112,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   setActiveCategory(tab.id);
                 }}
                 onMouseEnter={() => sounds.playHover()}
-                className={`relative px-3.5 py-1.5 text-xs font-bold rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 z-10 ${
+                className={`relative px-3 py-1.5 text-xs font-bold rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 z-10 ${
                   isActive
                     ? 'text-white'
                     : isDark
