@@ -166,7 +166,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
             const isActive = activeId === item.id;
             const isHovered = hoveredId === item.id;
 
-            const baseWidth = Math.max(20, 52 - index * 3.5);
+            const baseWidth = Math.max(18, 52 - index * 3.1);
             const barWidth = isHovered ? 60 : isActive ? 54 : baseWidth;
 
             return (

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { motion, MotionConfig } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import {
   Mail,
   FileDown,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import { sounds } from './utils/audio';
+import { IntroPreloader } from './components/IntroPreloader';
 import { ScrollProgressBeam } from './components/ScrollProgressBeam';
 import { TableOfContents } from './components/TableOfContents';
 import { AnimatedLogo } from './components/AnimatedLogo';
@@ -47,6 +48,7 @@ export default function App() {
   });
 
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => sounds.enabled);
+  const [introDone, setIntroDone] = useState<boolean>(false);
   const [selectedImage, setSelectedImage] = useState<{
     project: Project;
     index: number;
@@ -116,6 +118,12 @@ export default function App() {
             : 'bg-[#EEF2F7] text-[#0F172A] selection:bg-blue-700/15 selection:text-black'
         }`}
       >
+        <AnimatePresence>
+          {!introDone && (
+            <IntroPreloader isDark={isDark} onComplete={() => setIntroDone(true)} />
+          )}
+        </AnimatePresence>
+
         <ScrollProgressBeam isDark={isDark} />
 
         {/* Subtle Studio Grain Texture (Fixed, zero grid squares) */}
@@ -178,7 +186,7 @@ export default function App() {
 
             {/* Navigation Links */}
             <nav
-              className={`hidden md:flex xl:hidden items-center gap-4 lg:gap-6 text-xs tracking-wide font-bold ${
+              className={`hidden md:flex xl:hidden items-center gap-3.5 lg:gap-6 text-xs tracking-wide font-bold ${
                 isDark ? 'text-slate-400' : 'text-slate-600'
               }`}
             >
@@ -310,8 +318,8 @@ export default function App() {
         />
 
         {/* MAIN CONTAINER */}
-        <main className="relative z-10 max-w-5xl 2xl:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 xl:pl-16 2xl:px-8 pt-6 sm:pt-14 space-y-20 sm:space-y-32">
-          <HeroSection isDark={isDark} lang={lang} />
+        <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 xl:pl-20 2xl:px-8 pt-4 sm:pt-8 space-y-16 sm:space-y-24">
+          <HeroSection isDark={isDark} lang={lang} introDone={introDone} />
           <ImpactSection isDark={isDark} lang={lang} />
           <ProjectsSection
             isDark={isDark}
@@ -461,6 +469,9 @@ export default function App() {
             onCloseImage={() => setSelectedImage(null)}
             onChangeImageIndex={(nextIndex) =>
               setSelectedImage((prev) => (prev ? { ...prev, index: nextIndex } : null))
+            }
+            onSelectProject={(nextProject) =>
+              setSelectedImage({ project: nextProject, index: 0 })
             }
             onCloseCredential={() => setSelectedCredential(null)}
             onChangeCredentialPage={(nextPage) =>

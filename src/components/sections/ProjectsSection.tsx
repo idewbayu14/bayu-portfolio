@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, ArrowUpRight, ChevronDown, Eye } from 'lucide-react';
 import { sounds } from '../../utils/audio';
-import { ADDITIONAL_BUILDS, Lang, PROJECTS, Project, UI_COPY } from '../../data/portfolio';
+import {
+  ADDITIONAL_BUILDS,
+  Lang,
+  PROJECTS,
+  Project,
+  UI_COPY
+} from '../../data/portfolio';
 import { SpotlightSurface } from '../SpotlightSurface';
 import {
   BySenseLogo,
@@ -22,18 +28,38 @@ const FILTER_TABS = [
   { id: 'edtech', label: { en: 'EdTech', id: 'EdTech' } }
 ];
 
+const renderProjectLogo = (id: string, isDark: boolean) => {
+  switch (id) {
+    case 'batari-bysense':
+      return <BySenseLogo isDark={isDark} className="w-11 h-11" />;
+    case 'zoom-petcare':
+      return <ZoomPetcareLogo isDark={isDark} className="w-11 h-11" />;
+    case 'brin-autonomous':
+      return <BrinLogo isDark={isDark} className="w-11 h-11" />;
+    case 'nutrimood-recommender':
+      return <NutriMoodLogo isDark={isDark} className="w-11 h-11" />;
+    case 'cimahi-battery':
+      return <CbiLogo isDark={isDark} className="w-14 h-11" />;
+    case 'calisfun-edtech':
+      return <CalisfunLogo isDark={isDark} className="w-16 h-11" />;
+    default:
+      return null;
+  }
+};
+
 interface ProjectsSectionProps {
   isDark: boolean;
   lang: Lang;
   onSelectImage: (project: Project, index: number) => void;
 }
 
-export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, onSelectImage }) => {
+export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
+  isDark,
+  lang,
+  onSelectImage
+}) => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  // BySense (#01) starts open as the flagship study; remaining entries stay compact until expanded
-  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
-    'batari-bysense': true
-  });
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const filteredProjects =
     activeCategory === 'all'
@@ -50,12 +76,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
       id="projects"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
+      viewport={{ once: true, amount: 0.04 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-6 scroll-mt-28"
+      className="space-y-8 scroll-mt-24"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
-        <div className="space-y-1">
+      {/* Top Row Header + Sliding Filter Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="space-y-1.5 max-w-2xl">
           <h2
             className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
               isDark ? 'text-white' : 'text-slate-950'
@@ -63,17 +90,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
           >
             {UI_COPY.projects.heading[lang]}
           </h2>
-          <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <p className={`text-xs sm:text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
             {UI_COPY.projects.subtitle[lang]}
           </p>
         </div>
 
-        {/* Sliding Spring Filter Tabs (Framer Motion layoutId) */}
+        {/* Sliding Spring Filter Tabs */}
         <div
-          className={`inline-flex max-w-full overflow-x-auto no-scrollbar scroll-smooth p-1 rounded-full border self-start sm:self-auto ${
-            isDark
-              ? 'bg-[#1A202C] border-slate-700/60'
-              : 'bg-[#E2E8F0] border-slate-300'
+          className={`inline-flex max-w-full overflow-x-auto no-scrollbar scroll-smooth p-1 rounded-full border self-start lg:self-auto ${
+            isDark ? 'bg-[#1A202C] border-slate-700/60' : 'bg-[#E2E8F0] border-slate-300'
           }`}
         >
           {FILTER_TABS.map((tab) => {
@@ -110,12 +135,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
         </div>
       </div>
 
-      {/* PROJECT ENTRIES: Separated cleanly by horizontal hairlines */}
+      {/* FULL-WIDTH HORIZONTAL CASE STUDY ROWS */}
       <div
         className={`border-t divide-y ${
           isDark
-            ? 'border-slate-700/60 divide-slate-800/75'
-            : 'border-slate-300/80 divide-slate-300/70'
+            ? 'border-slate-700/60 divide-slate-800/80'
+            : 'border-slate-300/80 divide-slate-300/75'
         }`}
       >
         <AnimatePresence mode="wait">
@@ -124,52 +149,34 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className={`divide-y ${
-              isDark ? 'divide-slate-800/75' : 'divide-slate-300/70'
+              isDark ? 'divide-slate-800/80' : 'divide-slate-300/75'
             }`}
           >
-            {filteredProjects.map((project, index) => {
-              const isExpanded =
-                expandedIds[project.id] ?? (activeCategory !== 'all' && index === 0);
-
+            {filteredProjects.map((project) => {
+              const isExpanded = Boolean(expandedIds[project.id]);
               return (
-                <div
+                <motion.div
                   key={project.id}
                   id={project.id}
-                  className="scroll-mt-24 py-9 sm:py-12"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+                  className="scroll-mt-24 py-10 sm:py-12"
                 >
                   <SpotlightSurface
                     isDark={isDark}
                     enableSound
-                    className="px-2 sm:px-4 -mx-2 sm:-mx-4 py-3"
+                    className="px-2 sm:px-4 -mx-2 sm:-mx-4 py-2"
                   >
                     <article className="space-y-6">
-                      {/* Header Row */}
+                      {/* Row Top Bar: Identity Left + Impact KPI / Store & Live Links Right */}
                       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-                        <div className="flex items-start gap-4">
-                          <div className="shrink-0 mt-0.5">
-                            {project.id === 'batari-bysense' && (
-                              <BySenseLogo isDark={isDark} className="w-12 h-12" />
-                            )}
-                            {project.id === 'zoom-petcare' && (
-                              <ZoomPetcareLogo isDark={isDark} className="w-12 h-12" />
-                            )}
-                            {project.id === 'brin-autonomous' && (
-                              <BrinLogo isDark={isDark} className="w-12 h-12" />
-                            )}
-                            {project.id === 'nutrimood-recommender' && (
-                              <NutriMoodLogo isDark={isDark} className="w-12 h-12" />
-                            )}
-                            {project.id === 'cimahi-battery' && (
-                              <CbiLogo isDark={isDark} className="w-14 h-12" />
-                            )}
-                            {project.id === 'calisfun-edtech' && (
-                              <CalisfunLogo isDark={isDark} className="w-16 h-12" />
-                            )}
-                          </div>
-
-                          <div className="space-y-1">
+                        <div className="flex items-start gap-4 min-w-0">
+                          <div className="shrink-0 mt-0.5">{renderProjectLogo(project.id, isDark)}</div>
+                          <div className="space-y-1 min-w-0">
                             <div
                               className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold ${
                                 isDark ? 'text-slate-400' : 'text-slate-500'
@@ -208,8 +215,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                           </div>
                         </div>
 
-                        {/* Unboxed Display Impact Metric & Store/Live Links */}
-                        <div className="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
+                        <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
                           <div className="text-left lg:text-right">
                             <div
                               className={`text-xl sm:text-2xl font-black tracking-tight leading-none ${
@@ -273,7 +279,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                               rel="noopener noreferrer"
                               onClick={() => sounds.playClick()}
                               onMouseEnter={() => sounds.playHover()}
-                              className={`inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-full transition-all duration-200 active:scale-[0.96] whitespace-nowrap ${
+                              className={`inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-full transition-colors active:scale-[0.96] whitespace-nowrap ${
                                 isDark
                                   ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
                                   : 'bg-[#1D4ED8] hover:bg-[#2563EB] text-white'
@@ -301,8 +307,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                         {project.summary[lang]}
                       </p>
 
-                      {/* Mini System Architecture Pipeline Strip (3 Nodes connected by clean arrows) */}
-                      <div className="flex flex-wrap items-center gap-y-3 gap-x-2 sm:gap-x-4 py-2">
+                      {/* Mini 3-Node Architecture Pipeline Strip */}
+                      <div className="flex flex-wrap items-center gap-y-3 gap-x-2 sm:gap-x-4 py-1">
                         {project.pipeline.map((step, sIdx) => (
                           <React.Fragment key={step.node.en}>
                             <div
@@ -336,7 +342,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                         ))}
                       </div>
 
-                      {/* Snapshot Preview Strip (Always visible for instant visual credibility) */}
+                      {/* Snapshot Preview Strip (Click any item to launch Interactive Horizontal Project Theater) */}
                       {project.images.length > 0 && (
                         <div className="space-y-3">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -357,9 +363,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                             {(isExpanded ? project.images : project.images.slice(0, 3)).map(
                               (img, idx) => (
-                                <button
+                                <motion.button
                                   type="button"
                                   key={img.url}
+                                  initial={{ opacity: 0, y: 14 }}
+                                  whileInView={{ opacity: 1, y: 0 }}
+                                  viewport={{ once: true, amount: 0.15 }}
+                                  transition={{ duration: 0.45, delay: (idx % 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}
                                   onClick={() => {
                                     sounds.playChime(600, 840);
                                     onSelectImage(project, idx);
@@ -396,22 +406,24 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                                   >
                                     {img.title[lang]}
                                   </p>
-                                </button>
+                                </motion.button>
                               )
                             )}
                           </div>
                         </div>
                       )}
 
-                      {/* CSS Grid 0fr -> 1fr Expandable Technical Architecture Drawer (60fps composited feel) */}
+                      {/* Expandable Architecture Drawer (0fr -> 1fr smooth grid collapse) */}
                       <div
                         className="grid transition-[grid-template-rows] duration-300 ease-out"
-                        style={{
-                          gridTemplateRows: isExpanded ? '1fr' : '0fr'
-                        }}
+                        style={{ gridTemplateRows: isExpanded ? '1fr' : '0fr' }}
                       >
                         <div className="overflow-hidden min-h-0">
-                          <div className="pt-4 space-y-6">
+                          <div
+                            className={`pt-5 mt-1 border-t space-y-6 ${
+                              isDark ? 'border-slate-800/80' : 'border-slate-300/75'
+                            }`}
+                          >
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 text-xs sm:text-sm leading-relaxed">
                               <div>
                                 <span
@@ -473,7 +485,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                         </div>
                       </div>
 
-                      {/* Footer Row: Stack & Architecture Expand Trigger */}
+                      {/* Bottom Footer Row: Stack & Expand Trigger */}
                       <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
                           <span className="font-extrabold text-slate-500">Stack:</span>
@@ -523,14 +535,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                       </div>
                     </article>
                   </SpotlightSurface>
-                </div>
+                </motion.div>
               );
             })}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* COMPACT UNBOXED LEDGER: Thesis Research & Additional Technical Builds */}
+      {/* COMPACT ROW LEDGER: Thesis Research & Additional Technical Builds */}
       <div className="pt-8 space-y-5">
         <h3
           className={`text-lg sm:text-xl font-extrabold tracking-tight ${
@@ -547,9 +559,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
               : 'border-slate-300/80 divide-slate-300/70'
           }`}
         >
-          {ADDITIONAL_BUILDS.map((build) => (
-            <div
+          {ADDITIONAL_BUILDS.map((build, bIdx) => (
+            <motion.div
               key={build.title.en}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45, delay: bIdx * 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="py-5 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-start"
             >
               <div className="lg:col-span-5 space-y-0.5">
@@ -560,27 +576,24 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ isDark, lang, 
                 >
                   {build.title[lang]}
                 </h4>
-                <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <span className="text-xs font-semibold text-slate-400 block">
                   {build.context[lang]}
+                </span>
+              </div>
+
+              <div className="lg:col-span-7 space-y-1.5">
+                <div className={`text-xs font-bold ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
+                  {build.stack}
+                </div>
+                <p
+                  className={`text-xs sm:text-sm leading-relaxed ${
+                    isDark ? 'text-slate-400' : 'text-slate-600'
+                  }`}
+                >
+                  {build.summary[lang]}
                 </p>
               </div>
-
-              <div
-                className={`lg:col-span-3 text-xs font-semibold ${
-                  isDark ? 'text-blue-400' : 'text-blue-700'
-                }`}
-              >
-                {build.stack}
-              </div>
-
-              <p
-                className={`lg:col-span-4 text-xs sm:text-sm leading-relaxed ${
-                  isDark ? 'text-slate-400' : 'text-slate-600'
-                }`}
-              >
-                {build.summary[lang]}
-              </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

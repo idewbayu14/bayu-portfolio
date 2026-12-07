@@ -14,9 +14,9 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ isDark, lang }) =>
       id="skills"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-6 scroll-mt-28"
+      className="space-y-6 scroll-mt-24"
     >
       <div>
         <h2
@@ -36,7 +36,14 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ isDark, lang }) =>
         }`}
       >
         {SKILL_GROUPS.map((group, idx) => (
-          <div key={idx} className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 py-7">
+          <motion.div
+            key={idx}
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.48, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 py-7"
+          >
             <div className="lg:col-span-5 space-y-1">
               <h3
                 className={`text-base font-extrabold tracking-tight ${
@@ -69,7 +76,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ isDark, lang }) =>
                 </React.Fragment>
               ))}
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </motion.section>

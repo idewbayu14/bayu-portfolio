@@ -1,14 +1,10 @@
-import React, { lazy, Suspense } from 'react';
-import { motion } from 'motion/react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, FileDown } from 'lucide-react';
 import { sounds } from '../../utils/audio';
 import { Lang, PROFILE, UI_COPY } from '../../data/portfolio';
 import { TiltCard } from '../TiltCard';
 import { EngineeringSeal } from '../EngineeringSeal';
-
-const DataLattice3D = lazy(() =>
-  import('../DataLattice3D').then((m) => ({ default: m.DataLattice3D }))
-);
 
 const GithubIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -29,32 +25,36 @@ const LinkedinIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
 interface HeroSectionProps {
   isDark: boolean;
   lang: Lang;
+  introDone?: boolean;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, lang }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, lang, introDone = true }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start']
+  });
+  const portraitParallaxY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, shouldReduceMotion ? 0 : -32]
+  );
+
   return (
     <motion.section
+      ref={sectionRef}
       id="overview"
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="relative scroll-mt-28"
+      className="relative scroll-mt-24 py-1"
     >
-      {/* Interactive 3D Data Lattice (lazy loaded so initial hero LCP is instant) */}
-      <div className="hidden md:block absolute top-0 right-0 w-[480px] h-[440px] lg:w-[600px] lg:h-[480px] pointer-events-none -z-10 opacity-55">
-        <Suspense fallback={null}>
-          <DataLattice3D isDark={isDark} className="w-full h-full" />
-        </Suspense>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         {/* Left Editorial Copy */}
-        <div className="lg:col-span-8 space-y-4 sm:space-y-6">
+        <div className="lg:col-span-8 space-y-4 sm:space-y-5">
           {/* Unboxed Status Line */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{ duration: 0.45, delay: 0.02, ease: [0.22, 1, 0.36, 1] }}
             className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold ${
               isDark ? 'text-slate-400' : 'text-slate-600'
             }`}
@@ -79,34 +79,39 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, lang }) => {
             <span className="hidden sm:inline">TOEFL 467</span>
           </motion.div>
 
-          {/* Headline */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-1.5 sm:space-y-2.5"
-          >
-            <h1
-              className={`text-[1.85rem] xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] ${
-                isDark ? 'text-white' : 'text-slate-950'
-              }`}
-            >
-              {PROFILE.name}
-            </h1>
-            <p
-              className={`text-sm sm:text-xl font-bold tracking-tight ${
-                isDark ? 'text-slate-400' : 'text-slate-600'
-              }`}
-            >
-              {PROFILE.role[lang]}
-            </p>
-          </motion.div>
+          {/* Masked Editorial Headline */}
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="overflow-hidden">
+              <motion.h1
+                initial={{ y: '100%', opacity: 0 }}
+                animate={introDone ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
+                transition={{ duration: 0.56, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                className={`text-[1.85rem] xs:text-4xl sm:text-[2.6rem] lg:text-[2.85rem] font-extrabold tracking-[-0.03em] leading-[1.08] ${
+                  isDark ? 'text-white' : 'text-slate-950'
+                }`}
+              >
+                {PROFILE.name}
+              </motion.h1>
+            </div>
+            <div className="overflow-hidden">
+              <motion.p
+                initial={{ y: '100%', opacity: 0 }}
+                animate={introDone ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
+                transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                className={`text-sm sm:text-xl font-bold tracking-tight ${
+                  isDark ? 'text-slate-400' : 'text-slate-600'
+                }`}
+              >
+                {PROFILE.role[lang]}
+              </motion.p>
+            </div>
+          </div>
 
           {/* Core Value Hook */}
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.48, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className={`text-sm sm:text-lg font-medium leading-relaxed border-l-2 pl-3.5 sm:pl-4 py-0.5 max-w-2xl ${
               isDark
                 ? 'text-slate-200 border-blue-400/60'
@@ -118,24 +123,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, lang }) => {
 
           {/* Bio Summary */}
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className={`text-[13px] sm:text-base max-w-2xl leading-relaxed ${
+            initial={{ opacity: 0, y: 12 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.48, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className={`text-[13px] sm:text-[15.5px] max-w-2xl leading-relaxed ${
               isDark ? 'text-slate-400' : 'text-slate-600'
             }`}
           >
             {PROFILE.bio[lang]}
           </motion.p>
 
-          {/* Inline Target Roles & Availability Typography */}
-          <div className="space-y-1.5 pt-0.5">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs"
-            >
+          {/* Inline Target Roles & Availability */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{ duration: 0.44, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-1 pt-0.5"
+          >
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
               <span className="font-bold text-slate-500">{UI_COPY.hero.focusRoles[lang]}</span>
               {PROFILE.openRoles.map((role, rIdx) => (
                 <React.Fragment key={role}>
@@ -149,30 +154,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, lang }) => {
                   >
                     {role}
                   </span>
-                  {rIdx < PROFILE.openRoles.length - 1 && (
-                    <span className="opacity-25">•</span>
-                  )}
+                  {rIdx < PROFILE.openRoles.length - 1 && <span className="opacity-25">•</span>}
                 </React.Fragment>
               ))}
-            </motion.div>
+            </div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.39, ease: [0.22, 1, 0.36, 1] }}
-              className={`text-xs font-semibold ${
-                isDark ? 'text-slate-400' : 'text-slate-600'
-              }`}
-            >
+            <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
               {PROFILE.availability[lang]}
-            </motion.p>
-          </div>
+            </p>
+          </motion.div>
 
           {/* Primary CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.46, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1"
           >
             <a
@@ -241,14 +237,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, lang }) => {
           </motion.div>
         </div>
 
-        {/* Right Column: Editorial Spring 3D Portrait with Tonal Framing */}
+        {/* Right Column: Clean 4:5 Portrait with Smooth Scroll Parallax */}
         <motion.div
+          style={{ y: portraitParallaxY }}
           initial={{ opacity: 0, scale: 0.96, y: 18 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          animate={introDone ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.96, y: 18 }}
+          transition={{ duration: 0.62, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-4 flex justify-center lg:justify-end pt-2 lg:pt-0"
         >
-          <TiltCard isDark={isDark} maxTilt={8} className="w-60 sm:w-72">
+          <TiltCard isDark={isDark} maxTilt={8} className="w-64 sm:w-72 lg:w-[304px]">
             <div className="space-y-3">
               <div
                 className={`aspect-[4/5] rounded-2xl overflow-hidden relative group shadow-2xl ${
@@ -264,7 +261,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, lang }) => {
                     isDark ? 'brightness-[0.94] contrast-[1.04]' : 'contrast-[1.02]'
                   }`}
                 />
-                {/* Soft edge vignette melting smoothly into Slate Charcoal #12161F */}
                 {isDark && (
                   <div
                     aria-hidden="true"

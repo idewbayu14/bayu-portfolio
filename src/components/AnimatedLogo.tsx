@@ -9,6 +9,7 @@ export interface AnimatedLogoProps {
   interactive?: boolean;
   autoplay?: boolean;
   strokeWidth?: number;
+  speedScale?: number;
   onAnimationComplete?: () => void;
 }
 
@@ -29,11 +30,17 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
   interactive = true,
   autoplay = true,
   strokeWidth = 2,
+  speedScale = 1,
   onAnimationComplete,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const onCompleteRef = useRef(onAnimationComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onAnimationComplete;
+  }, [onAnimationComplete]);
 
   useEffect(() => {
     if (!svgRef.current || !containerRef.current) return;
@@ -69,9 +76,13 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
         paused: !autoplay,
         defaults: { ease: 'power2.out' },
         onComplete: () => {
-          if (onAnimationComplete) onAnimationComplete();
+          if (onCompleteRef.current) onCompleteRef.current();
         },
       });
+
+      if (speedScale !== 1) {
+        tl.timeScale(speedScale);
+      }
 
       tlRef.current = tl;
 
@@ -153,7 +164,7 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
     }, containerRef);
 
     return () => ctx.revert();
-  }, [autoplay, onAnimationComplete]);
+  }, [autoplay, speedScale]);
 
   const handleReplay = (e?: React.MouseEvent) => {
     if (!interactive) return;

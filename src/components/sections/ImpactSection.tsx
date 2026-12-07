@@ -15,9 +15,9 @@ export const ImpactSection: React.FC<ImpactSectionProps> = ({ isDark, lang }) =>
       id="impact"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-8 scroll-mt-28"
+      className="space-y-8 scroll-mt-24"
     >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <h2
@@ -36,17 +36,24 @@ export const ImpactSection: React.FC<ImpactSectionProps> = ({ isDark, lang }) =>
         {IMPACT_STATS.map((stat, idx) => (
           <motion.div
             key={idx}
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.52, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={() => sounds.playHover()}
-            className={`group/stat pt-5 border-t transition-colors duration-300 ${
-              isDark
-                ? 'border-slate-700/65 hover:border-blue-400/75'
-                : 'border-slate-300/80 hover:border-blue-700/75'
-            }`}
+            className="group/stat relative pt-5"
           >
+            <motion.span
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.55, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
+              className={`absolute top-0 left-0 right-0 h-[1px] origin-left transition-colors duration-300 ${
+                isDark
+                  ? 'bg-slate-700/70 group-hover/stat:bg-blue-400/80'
+                  : 'bg-slate-300/85 group-hover/stat:bg-blue-700/80'
+              }`}
+            />
             <div
               className={`text-4xl sm:text-[2.75rem] font-black tracking-tighter leading-none mb-2.5 transition-colors ${
                 isDark
