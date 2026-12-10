@@ -86,7 +86,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, lang, introDon
                 initial={{ y: '100%', opacity: 0 }}
                 animate={introDone ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
                 transition={{ duration: 0.56, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                className={`text-[1.85rem] xs:text-4xl sm:text-[2.6rem] lg:text-[2.85rem] font-extrabold tracking-[-0.03em] leading-[1.08] ${
+                className={`text-[1.65rem] xs:text-3xl sm:text-[2.3rem] lg:text-[2.52rem] font-extrabold tracking-[-0.03em] leading-[1.09] ${
                   isDark ? 'text-white' : 'text-slate-950'
                 }`}
               >

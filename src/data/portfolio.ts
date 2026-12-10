@@ -47,7 +47,7 @@ export interface AdditionalBuild {
 }
 
 export const PROFILE = {
-  name: "I Dewa Nyoman Bayu Satria Wibawa",
+  name: "I Dewa Nyoman Bayu Satria Wibawa, S.Kom., CADS",
   shortName: "Idew Bayu",
   role: {
     en: "Machine Learning and Software Systems Engineer",
@@ -762,8 +762,8 @@ export const PROJECTS: Project[] = [
         id: "Menghubungkan unggahan media gambar via Cloudinary serta struktur relasi kurikulum MySQL pada portal Admin-Calisfun."
       },
       {
-        en: "Documented full-stack local development across student learning views, quiz feedback states, reward screens, and Clerk sign-in flows.",
-        id: "Mendokumentasikan keseluruhan alur prototipe lokal mulai dari beranda belajar, umpan balik jawaban kuis, layar penyelesaian misi, hingga autentikasi pengguna."
+        en: "Documented full-stack local development across 9 interface screens covering student learning paths, instant quiz validation feedback, XP quests, reward shop, leaderboard, and progression completion.",
+        id: "Mendokumentasikan keseluruhan antarmuka lokal melalui 9 tangkapan layar meliputi peta unit belajar, umpan balik kuis seketika, misi XP, toko nyawa, papan peringkat, hingga penyelesaian sesi."
       }
     ],
     stack: [
@@ -806,6 +806,30 @@ export const PROJECTS: Project[] = [
         caption: {
           en: "Clean multi-card interactive arithmetic quiz designed for early learners with instant answer validation.",
           id: "Antarmuka latihan soal berhitung pilihan ganda visual dengan pemeriksaan jawaban seketika."
+        }
+      },
+      {
+        url: "/projects/calisfun-feedback.jpg",
+        title: { en: "Instant Quiz Answer Feedback", id: "Umpan Balik Jawaban Seketika" },
+        caption: {
+          en: "Immediate visual validation banner confirming correct learner answers with encouraging transition prompts.",
+          id: "Banner validasi visual langsung saat anak memilih jawaban benar sebelum melanjutkan soal."
+        }
+      },
+      {
+        url: "/projects/calisfun-quests.jpg",
+        title: { en: "Daily XP Missions & Quests", id: "Misi Harian & Target Poin XP" },
+        caption: {
+          en: "Structured XP progression quests (20 XP to 10,000 XP milestones) tracking daily learning engagement.",
+          id: "Daftar misi pencapaian poin XP harian dari 20 XP hingga 10.000 XP untuk menjaga konsistensi belajar."
+        }
+      },
+      {
+        url: "/projects/calisfun-shop.jpg",
+        title: { en: "Hearts & Pro Reward Exchange Shop", id: "Toko Tukar Poin & Nyawa Pro" },
+        caption: {
+          en: "In-app exchange shop allowing learners to refill quiz hearts using earned points or upgrade to unlimited Pro tier.",
+          id: "Halaman toko dalam aplikasi untuk menukar poin ke pengisian nyawa kuis atau peningkatan langganan Pro."
         }
       },
       {
